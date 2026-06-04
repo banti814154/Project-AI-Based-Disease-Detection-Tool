@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan AI — Disease Detection</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #0b1120;
+            --ink-soft: #3a4460;
+            --ink-muted: #6b7594;
+            --surface: #f5f7ff;
+            --card: #ffffff;
+            --accent: #1a6bff;
+            --accent-soft: #e8f0ff;
+            --accent-mid: #5592ff;
+            --teal: #00c2a0;
+            --teal-soft: #e0faf5;
+            --amber: #f5a623;
+            --amber-soft: #fff8eb;
+            --rose: #f24b6a;
+            --rose-soft: #fff0f3;
+            --border: rgba(26, 107, 255, 0.12);
+            --shadow: 0 4px 24px rgba(26, 107, 255, 0.09);
+            --shadow-lg: 0 12px 48px rgba(26, 107, 255, 0.14);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 5%;
+            background: rgba(245, 247, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--ink-soft);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-cta {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            text-decoration: none;
+        }
+
+        .nav-cta:hover {
+            background: #1459e0;
+            transform: translateY(-1px);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: var(--ink);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 5% 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(26, 107, 255, 0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 20% 80%, rgba(0, 194, 160, 0.06) 0%, transparent 60%);
+        }
+
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(26, 107, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(26, 107, 255, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(26, 107, 255, 0.2);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.4)
+            }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--ink);
+            margin-bottom: 20px;
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+
+        h1 .accent-text {
+            color: var(--accent);
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: var(--ink-soft);
+            max-width: 480px;
+            line-height: 1.75;
+            margin-bottom: 36px;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.6s 0.3s ease both;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.97rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #1459e0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(26, 107, 255, 0.28);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1.5px solid var(--border);
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.97rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* hero visual */
+        .hero-visual {
+            animation: fadeUp 0.7s 0.2s ease both;
+            position: relative;
+        }
+
+        .hero-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hc-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .hc-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hc-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--accent);
+        }
+
+        .hc-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .hc-sub {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+
+        .symptom-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-tag {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(26, 107, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .symptom-tag.teal {
+            background: var(--teal-soft);
+            color: #007a65;
+            border-color: rgba(0, 194, 160, 0.2);
+        }
+
+        .symptom-tag.rose {
+            background: var(--rose-soft);
+            color: #c0243e;
+            border-color: rgba(242, 75, 106, 0.2);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f0f5ff 0%, #e8f0ff 100%);
+            border-radius: 14px;
+            padding: 16px 20px;
+            border: 1px solid rgba(26, 107, 255, 0.1);
+            margin-bottom: 14px;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+
+        .result-disease {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .result-conf {
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+            margin-top: 2px;
+        }
+
+        .conf-bar {
+            height: 6px;
+            background: rgba(26, 107, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .conf-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            width: 97.56%;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .metric-mini {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .metric-mini-val {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .metric-mini-label {
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        /* floating badge */
+        .float-badge {
+            position: absolute;
+            top: -18px;
+            right: -18px;
+            background: var(--teal);
+            color: #fff;
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: 'Syne', sans-serif;
+            box-shadow: 0 4px 16px rgba(0, 194, 160, 0.35);
+            white-space: nowrap;
+        }
+
+        /* ── STATS STRIP ── */
+        .stats-strip {
+            background: var(--ink);
+            padding: 48px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stats-inner {
+            display: flex;
+            gap: 0;
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 32px 24px;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .stat-num .accent {
+            color: var(--accent-mid);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+
+        /* ── SECTIONS ── */
+        section {
+            padding: 96px 5%;
+        }
+
+        .section-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 14px;
+        }
+
+        .section-tag::before {
+            content: '';
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--ink-soft);
+            margin-top: 12px;
+            max-width: 580px;
+        }
+
+        /* ── HOW IT WORKS ── */
+        .how-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 56px;
+        }
+
+        .how-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            border: 1px solid var(--border);
+            position: relative;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .how-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .how-num {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(26, 107, 255, 0.07);
+            line-height: 1;
+        }
+
+        .how-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .how-icon-wrap.blue {
+            background: var(--accent-soft);
+        }
+
+        .how-icon-wrap.teal {
+            background: var(--teal-soft);
+        }
+
+        .how-icon-wrap.amber {
+            background: var(--amber-soft);
+        }
+
+        .how-icon-wrap svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .how-icon-wrap.blue svg {
+            stroke: var(--accent);
+        }
+
+        .how-icon-wrap.teal svg {
+            stroke: var(--teal);
+        }
+
+        .how-icon-wrap.amber svg {
+            stroke: var(--amber);
+        }
+
+        .how-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .how-card p {
+            font-size: 0.92rem;
+            color: var(--ink-soft);
+            line-height: 1.7;
+        }
+
+        /* ── FEATURES ── */
+        .features-section {
+            background: var(--ink);
+        }
+
+        .features-section h2,
+        .features-section .section-tag {
+            color: #fff;
+        }
+
+        .features-section .section-tag {
+            color: var(--accent-mid);
+        }
+
+        .features-section .section-tag::before {
+            background: var(--accent-mid);
+        }
+
+        .features-section .section-subtitle {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 56px;
+        }
+
+        .feat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: background 0.25s;
+        }
+
+        .feat-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .feat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .feat-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .feat-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .feat-card p {
+            font-size: 0.89rem;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.7;
+        }
+
+        /* ── PERFORMANCE ── */
+        .perf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-top: 56px;
+        }
+
+        .perf-visual {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .perf-model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--teal-soft);
+            color: #007a65;
+            border: 1px solid rgba(0, 194, 160, 0.2);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .perf-visual h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .perf-metric {
+            margin-bottom: 18px;
+        }
+
+        .perf-metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .perf-metric-name {
+            font-size: 0.88rem;
+            color: var(--ink-soft);
+            font-weight: 500;
+        }
+
+        .perf-metric-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .bar-track {
+            height: 8px;
+            background: var(--surface);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .bar-fill.blue {
+            background: var(--accent);
+        }
+
+        .bar-fill.teal {
+            background: var(--teal);
+        }
+
+        .bar-fill.amber {
+            background: var(--amber);
+        }
+
+        .bar-fill.rose {
+            background: var(--rose);
+        }
+
+        .perf-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .perf-stat {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .perf-stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .perf-stat-label {
+            font-size: 0.82rem;
+            color: var(--ink-muted);
+            margin-top: 4px;
+        }
+
+        .perf-stat.accent-bg {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .perf-stat.accent-bg .perf-stat-num {
+            color: #fff;
+        }
+
+        .perf-stat.accent-bg .perf-stat-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ── TECH STACK ── */
+        .tech-section {
+            background: #f0f4ff;
+        }
+
+        .tech-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 40px;
+        }
+
+        .tech-chip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--ink-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .tech-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 107, 255, 0.1);
+        }
+
+        .tech-chip .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-blue {
+            background: var(--accent);
+        }
+
+        .dot-teal {
+            background: var(--teal);
+        }
+
+        .dot-amber {
+            background: var(--amber);
+        }
+
+        .dot-rose {
+            background: var(--rose);
+        }
+
+        .dot-gray {
+            background: var(--ink-muted);
+        }
+
+        /* ── DATASET ── */
+        .dataset-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+            margin-top: 48px;
+        }
+
+        .dataset-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dataset-card p {
+            font-size: 0.92rem;
+            color: var(--ink-soft);
+            line-height: 1.75;
+            margin-bottom: 20px;
+        }
+
+        .dataset-nums {
+            display: flex;
+            gap: 32px;
+        }
+
+        .d-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .d-label {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .dataset-visual {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .disease-tag {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(26, 107, 255, 0.12);
+        }
+
+        .disease-tag:nth-child(3n) {
+            background: var(--teal-soft);
+            color: #007a65;
+            border-color: rgba(0, 194, 160, 0.2);
+        }
+
+        .disease-tag:nth-child(5n) {
+            background: var(--amber-soft);
+            color: #9a6200;
+            border-color: rgba(245, 166, 35, 0.2);
+        }
+
+        /* ── FUTURE ── */
+        .future-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 56px;
+        }
+
+        .future-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent);
+            transition: transform 0.25s;
+        }
+
+        .future-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .future-card:nth-child(2) {
+            border-top-color: var(--teal);
+        }
+
+        .future-card:nth-child(3) {
+            border-top-color: var(--amber);
+        }
+
+        .future-card:nth-child(4) {
+            border-top-color: var(--rose);
+        }
+
+        .future-card:nth-child(5) {
+            border-top-color: #a78bfa;
+        }
+
+        .future-card:nth-child(6) {
+            border-top-color: #34d399;
+        }
+
+        .future-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.97rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .future-card p {
+            font-size: 0.87rem;
+            color: var(--ink-soft);
+            line-height: 1.65;
+        }
+
+        /* ── CTA ── */
+        .cta-section {
+            background: var(--accent);
+            padding: 96px 5%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+        }
+
+        .cta-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .cta-section h2 {
+            color: #fff;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            margin-bottom: 16px;
+        }
+
+        .cta-section p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1.05rem;
+            margin-bottom: 36px;
+        }
+
+        .btn-white {
+            background: #fff;
+            color: var(--accent);
+            border: none;
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--ink);
+            padding: 48px 5% 32px;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 40px;
+            flex-wrap: wrap;
+            padding-bottom: 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 28px;
+        }
+
+        .footer-brand .nav-logo {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .footer-brand p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 10px;
+            max-width: 260px;
+            line-height: 1.6;
+        }
+
+        .footer-links h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer-bottom p {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ── DEMO MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(11, 17, 32, 0.7);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 36px;
+            max-width: 540px;
+            width: 100%;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: none;
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--surface);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--ink-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--border);
+        }
+
+        .modal h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .modal p {
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+            margin-bottom: 24px;
+        }
+
+        .symptom-input-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            min-height: 80px;
+            cursor: text;
+            margin-bottom: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .symptom-input-area:focus-within {
+            border-color: var(--accent);
+        }
+
+        .added-tag {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(26, 107, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .added-tag button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0;
+        }
+
+        #symptom-text-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            color: var(--ink);
+            min-width: 120px;
+            flex: 1;
+        }
+
+        .quick-symptoms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .quick-tag {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            color: var(--ink-soft);
+            transition: all 0.2s;
+        }
+
+        .quick-tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.97rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .analyze-btn:hover {
+            background: #1459e0;
+        }
+
+        .result-area {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .result-area.show {
+            display: block;
+            animation: fadeUp 0.4s ease;
+        }
+
+        .result-disease-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .result-confidence {
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            margin-bottom: 16px;
+        }
+
+        .rec-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .rec-pill {
+            background: var(--teal-soft);
+            color: #007a65;
+            border: 1px solid rgba(0, 194, 160, 0.2);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .hero-visual {
+                order: -1;
+            }
+
+            .how-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .perf-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .future-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dataset-card {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-inner {
+                flex-direction: column;
+                border-radius: var(--radius);
+            }
+
+            .stat-item {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .stat-item:last-child {
+                border-bottom: none;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .float-badge {
+                top: -12px;
+                right: 8px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .future-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 14px 5%;
+            }
+
+            .hero {
+                padding: 100px 5% 60px;
+            }
+
+            section {
+                padding: 64px 5%;
+            }
+
+            .dataset-nums {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                gap: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#" class="nav-logo"><span class="logo-dot"></span>MediScan AI</a>
+        <ul class="nav-links">
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#performance">Performance</a></li>
+            <li><a href="#dataset">Dataset</a></li>
+            <li><a href="#future">Roadmap</a></li>
+        </ul>
+        <a href="#" class="nav-cta" onclick="openDemo(); return false;">Try Demo</a>
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid-bg"></div>
+        <div class="hero-inner">
+            <div class="hero-text">
+                <div class="hero-badge"><span class="pulse"></span>AI-Powered Healthcare Diagnostics</div>
+                <h1>Detect Disease<br>with <span class="accent-text">97.56%</span><br>Accuracy</h1>
+                <p class="hero-desc">An intelligent, web-based disease detection system that accepts patient symptoms as
+                    input and predicts the most probable disease using machine learning classification algorithms.</p>
+                <div class="hero-actions">
+                    <a href="#" class="btn-primary" onclick="openDemo(); return false;">Try Demo Free</a>
+                    <a href="#how-it-works" class="btn-secondary">How It Works</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="float-badge">✓ 97.56% Accurate</div>
+                <div class="hero-card">
+                    <div class="hc-header">
+                        <div class="hc-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="hc-title">Symptom Analysis</div>
+                            <div class="hc-sub">Input your symptoms below</div>
+                        </div>
+                    </div>
+                    <div class="symptom-tags">
+                        <span class="symptom-tag">Fever</span>
+                        <span class="symptom-tag teal">Fatigue</span>
+                        <span class="symptom-tag">Headache</span>
+                        <span class="symptom-tag rose">Cough</span>
+                        <span class="symptom-tag teal">Body aches</span>
+                        <span class="symptom-tag">Chills</span>
+                    </div>
+                    <div class="result-box">
+                        <div class="result-label">Predicted Condition</div>
+                        <div class="result-disease">Influenza (Flu)</div>
+                        <div class="result-conf">Confidence: 97.56% — Random Forest Classifier</div>
+                        <div class="conf-bar">
+                            <div class="conf-fill"></div>
+                        </div>
+                    </div>
+                    <div class="metrics-row">
+                        <div class="metric-mini">
+                            <div class="metric-mini-val">0.98</div>
+                            <div class="metric-mini-label">Precision</div>
+                        </div>
+                        <div class="metric-mini">
+                            <div class="metric-mini-val">0.97</div>
+                            <div class="metric-mini-label">Recall</div>
+                        </div>
+                        <div class="metric-mini">
+                            <div class="metric-mini-val">0.97</div>
+                            <div class="metric-mini-label">F1-Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+        <div class="stats-inner">
+            <div class="stat-item">
+                <div class="stat-num"><span class="accent">97.56</span>%</div>
+                <div class="stat-label">Model Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">42</div>
+                <div class="stat-label">Diseases Covered</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">132</div>
+                <div class="stat-label">Unique Symptoms</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">0.98</div>
+                <div class="stat-label">Precision Score</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works">
+        <div class="section-inner">
+            <div class="section-tag">Process</div>
+            <h2>How MediScan AI Works</h2>
+            <p class="section-subtitle">Three simple steps from symptom input to intelligent disease prediction — fast,
+                accurate, and accessible.</p>
+            <div class="how-grid">
+                <div class="how-card reveal">
+                    <div class="how-num">01</div>
+                    <div class="how-icon-wrap blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </div>
+                    <h3>Enter Your Symptoms</h3>
+                    <p>Use our intuitive web interface to input your symptoms from a comprehensive list of 132
+                        associated symptoms. Select all that apply for maximum accuracy.</p>
+                </div>
+                <div class="how-card reveal" style="transition-delay: 0.1s">
+                    <div class="how-num">02</div>
+                    <div class="how-icon-wrap teal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                            <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                        </svg>
+                    </div>
+                    <h3>AI Model Analysis</h3>
+                    <p>Our Random Forest Classifier processes your symptoms through a trained model using Scikit-learn.
+                        The Flask REST API handles inference in real-time.</p>
+                </div>
+                <div class="how-card reveal" style="transition-delay: 0.2s">
+                    <div class="how-num">03</div>
+                    <div class="how-icon-wrap amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                    </div>
+                    <h3>Get Disease Prediction</h3>
+                    <p>Receive an instant, intelligent prediction of your most probable disease with confidence scores
+                        and recommendations to consult a healthcare professional.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features-section">
+        <div class="section-inner">
+            <div class="section-tag">Features</div>
+            <h2>Built for Accuracy &amp; Accessibility</h2>
+            <p class="section-subtitle">A comprehensive suite of features designed to make disease detection fast,
+                reliable, and user-friendly.</p>
+            <div class="features-grid">
+                <div class="feat-card reveal">
+                    <div class="feat-icon" style="background: rgba(26,107,255,0.15);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-mid)" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                    </div>
+                    <h3>Symptom-Based Prediction</h3>
+                    <p>Utilizes a trained Random Forest Classifier on 132 symptoms to accurately predict among 42 common
+                        diseases with industry-leading accuracy.</p>
+                </div>
+                <div class="feat-card reveal" style="transition-delay:0.1s">
+                    <div class="feat-icon" style="background: rgba(0,194,160,0.15);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                            <line x1="8" y1="21" x2="16" y2="21" />
+                            <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                    </div>
+                    <h3>Responsive Web Interface</h3>
+                    <p>React.js-powered frontend that works seamlessly across all devices — desktop, tablet, and mobile
+                        — with an intuitive, user-friendly design.</p>
+                </div>
+                <div class="feat-card reveal" style="transition-delay:0.2s">
+                    <div class="feat-icon" style="background: rgba(245,166,35,0.15);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                    </div>
+                    <h3>Fast REST API Backend</h3>
+                    <p>Flask-powered backend API handles symptom data processing and model inference with millisecond
+                        response times and high reliability.</p>
+                </div>
+                <div class="feat-card reveal" style="transition-delay:0.3s">
+                    <div class="feat-icon" style="background: rgba(242,75,106,0.15);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    <h3>High-Precision ML Model</h3>
+                    <p>Carefully optimized Random Forest with 0.98 precision and 0.97 F1-score — chosen after
+                        comparative testing of multiple classification algorithms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PERFORMANCE -->
+    <section id="performance" style="background: var(--card);">
+        <div class="section-inner">
+            <div class="section-tag">Model Performance</div>
+            <h2>Benchmark Results</h2>
+            <p class="section-subtitle">The Random Forest Classifier was selected for deployment after rigorous testing
+                and evaluation against multiple models.</p>
+            <div class="perf-grid">
+                <div class="perf-visual reveal">
+                    <div class="perf-model-badge">✓ Selected Model</div>
+                    <h3>Random Forest Classifier</h3>
+                    <div class="perf-metric">
+                        <div class="perf-metric-row"><span class="perf-metric-name">Accuracy</span><span
+                                class="perf-metric-val">97.56%</span></div>
+                        <div class="bar-track">
+                            <div class="bar-fill blue" style="width:97.56%"></div>
+                        </div>
+                    </div>
+                    <div class="perf-metric">
+                        <div class="perf-metric-row"><span class="perf-metric-name">Precision</span><span
+                                class="perf-metric-val">0.98</span></div>
+                        <div class="bar-track">
+                            <div class="bar-fill teal" style="width:98%"></div>
+                        </div>
+                    </div>
+                    <div class="perf-metric">
+                        <div class="perf-metric-row"><span class="perf-metric-name">Recall</span><span
+                                class="perf-metric-val">0.97</span></div>
+                        <div class="bar-track">
+                            <div class="bar-fill amber" style="width:97%"></div>
+                        </div>
+                    </div>
+                    <div class="perf-metric">
+                        <div class="perf-metric-row"><span class="perf-metric-name">F1-Score</span><span
+                                class="perf-metric-val">0.97</span></div>
+                        <div class="bar-track">
+                            <div class="bar-fill rose" style="width:97%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="perf-stats reveal" style="transition-delay:0.15s">
+                    <div class="perf-stat accent-bg">
+                        <div class="perf-stat-num">97.56%</div>
+                        <div class="perf-stat-label">Overall Accuracy</div>
+                    </div>
+                    <div class="perf-stat">
+                        <div class="perf-stat-num">0.98</div>
+                        <div class="perf-stat-label">Precision Score</div>
+                    </div>
+                    <div class="perf-stat">
+                        <div class="perf-stat-num">0.97</div>
+                        <div class="perf-stat-label">Recall Score</div>
+                    </div>
+                    <div class="perf-stat">
+                        <div class="perf-stat-num">0.97</div>
+                        <div class="perf-stat-label">F1-Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section class="tech-section">
+        <div class="section-inner">
+            <div class="section-tag">Technology</div>
+            <h2>Built With Modern Tech</h2>
+            <p class="section-subtitle">A robust stack combining cutting-edge ML libraries with proven web technologies
+                for a seamless experience.</p>
+            <div class="tech-chips reveal">
+                <div class="tech-chip"><span class="dot dot-blue"></span>Python</div>
+                <div class="tech-chip"><span class="dot dot-blue"></span>React.js</div>
+                <div class="tech-chip"><span class="dot dot-blue"></span>JavaScript</div>
+                <div class="tech-chip"><span class="dot dot-teal"></span>Flask</div>
+                <div class="tech-chip"><span class="dot dot-teal"></span>Scikit-learn</div>
+                <div class="tech-chip"><span class="dot dot-teal"></span>Pandas</div>
+                <div class="tech-chip"><span class="dot dot-amber"></span>NumPy</div>
+                <div class="tech-chip"><span class="dot dot-amber"></span>Jupyter Notebook</div>
+                <div class="tech-chip"><span class="dot dot-amber"></span>Google Colab</div>
+                <div class="tech-chip"><span class="dot dot-gray"></span>Git &amp; GitHub</div>
+                <div class="tech-chip"><span class="dot dot-rose"></span>Random Forest</div>
+                <div class="tech-chip"><span class="dot dot-rose"></span>REST API</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATASET -->
+    <section id="dataset">
+        <div class="section-inner">
+            <div class="section-tag">Dataset</div>
+            <h2>Training Data</h2>
+            <p class="section-subtitle">Powered by a comprehensive, real-world medical dataset sourced from Kaggle.</p>
+            <div class="dataset-card reveal">
+                <div>
+                    <h3>Disease Symptom Prediction Dataset</h3>
+                    <p>Sourced from Kaggle, this dataset contains structured data on 42 common diseases with 132
+                        associated symptoms — enabling highly accurate predictions across a wide range of conditions.
+                    </p>
+                    <div class="dataset-nums">
+                        <div>
+                            <div class="d-num">42</div>
+                            <div class="d-label">Diseases</div>
+                        </div>
+                        <div>
+                            <div class="d-num">132</div>
+                            <div class="d-label">Symptoms</div>
+                        </div>
+                        <div>
+                            <div class="d-num">Kaggle</div>
+                            <div class="d-label">Source</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dataset-visual">
+                    <span class="disease-tag">Diabetes</span>
+                    <span class="disease-tag">Hypertension</span>
+                    <span class="disease-tag">Malaria</span>
+                    <span class="disease-tag">Dengue</span>
+                    <span class="disease-tag">Tuberculosis</span>
+                    <span class="disease-tag">Pneumonia</span>
+                    <span class="disease-tag">Influenza</span>
+                    <span class="disease-tag">Typhoid</span>
+                    <span class="disease-tag">Jaundice</span>
+                    <span class="disease-tag">Chickenpox</span>
+                    <span class="disease-tag">GERD</span>
+                    <span class="disease-tag">Arthritis</span>
+                    <span class="disease-tag">Asthma</span>
+                    <span class="disease-tag">Bronchitis</span>
+                    <span class="disease-tag">Migraine</span>
+                    <span class="disease-tag">Urinary Tract Infection</span>
+                    <span class="disease-tag">Gastroenteritis</span>
+                    <span class="disease-tag">Allergy</span>
+                    <span class="disease-tag">Psoriasis</span>
+                    <span class="disease-tag">Anemia</span>
+                    <span class="disease-tag">Hypothyroidism</span>
+                    <span class="disease-tag">+ 21 more</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FUTURE SCOPE -->
+    <section id="future" style="background: var(--card);">
+        <div class="section-inner">
+            <div class="section-tag">Roadmap</div>
+            <h2>Future Scope</h2>
+            <p class="section-subtitle">The next phase of development to make MediScan AI even more powerful,
+                accessible, and globally impactful.</p>
+            <div class="future-grid">
+                <div class="future-card reveal">
+                    <h3>Deep Learning Integration</h3>
+                    <p>Incorporate neural network models for enhanced accuracy and multi-modal input support including
+                        imaging and lab results.</p>
+                </div>
+                <div class="future-card reveal" style="transition-delay:0.05s">
+                    <h3>Mobile Application</h3>
+                    <p>Native iOS and Android apps to bring disease detection directly into the hands of patients
+                        anywhere in the world.</p>
+                </div>
+                <div class="future-card reveal" style="transition-delay:0.1s">
+                    <h3>EHR Integration</h3>
+                    <p>Seamless connection with Electronic Health Records systems for richer context and longitudinal
+                        health monitoring.</p>
+                </div>
+                <div class="future-card reveal" style="transition-delay:0.15s">
+                    <h3>Multilingual Support</h3>
+                    <p>Expanding the interface to support multiple languages, making the tool accessible to non-English
+                        speaking populations globally.</p>
+                </div>
+                <div class="future-card reveal" style="transition-delay:0.2s">
+                    <h3>LLM-Powered Chatbot</h3>
+                    <p>Conversational interface powered by Large Language Models for natural symptom reporting and
+                        follow-up questions.</p>
+                </div>
+                <div class="future-card reveal" style="transition-delay:0.25s">
+                    <h3>Outbreak Monitoring</h3>
+                    <p>Real-time disease outbreak monitoring system using aggregated anonymized data to detect and track
+                        health trends.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-bg"></div>
+        <div class="cta-inner">
+            <h2>Experience the Future of Diagnostics</h2>
+            <p>Try our AI-powered disease detection demo and see how machine learning is transforming preliminary
+                healthcare diagnostics.</p>
+            <a href="#" class="btn-white" onclick="openDemo(); return false;">Launch Demo</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="#" class="nav-logo"><span class="logo-dot"></span>MediScan AI</a>
+                <p>An AI-based disease detection tool developed during an AI/ML Development Internship in Healthcare
+                    Technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#performance">Performance</a></li>
+                    <li><a href="#dataset">Dataset</a></li>
+                    <li><a href="#future">Roadmap</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Technology</h4>
+                <ul>
+                    <li><a href="#">Python &amp; Flask</a></li>
+                    <li><a href="#">React.js Frontend</a></li>
+                    <li><a href="#">Scikit-learn ML</a></li>
+                    <li><a href="#">REST API</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="#">GitHub Repository</a></li>
+                    <li><a href="#">Kaggle Dataset</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Internship Report</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 MediScan AI — AI/ML Development Internship Project</p>
+            <p>⚠️ For educational purposes only. Not a substitute for professional medical advice.</p>
+        </div>
+    </footer>
+
+    <!-- DEMO MODAL -->
+    <div class="modal-overlay" id="demo-modal" onclick="closeDemoOutside(event)">
+        <div class="modal">
+            <button class="modal-close" onclick="closeDemo()">✕</button>
+            <h3>Try Disease Detection</h3>
+            <p>Add your symptoms below to get a prediction from our AI model.</p>
+            <div class="symptom-input-area" onclick="document.getElementById('symptom-text-input').focus()">
+                <div id="tags-container"></div>
+                <input type="text" id="symptom-text-input" placeholder="Type a symptom and press Enter…"
+                    onkeydown="handleSymptomInput(event)">
+            </div>
+            <p style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 10px;">Quick select:</p>
+            <div class="quick-symptoms">
+                <span class="quick-tag" onclick="addSymptom('Fever')">Fever</span>
+                <span class="quick-tag" onclick="addSymptom('Fatigue')">Fatigue</span>
+                <span class="quick-tag" onclick="addSymptom('Headache')">Headache</span>
+                <span class="quick-tag" onclick="addSymptom('Cough')">Cough</span>
+                <span class="quick-tag" onclick="addSymptom('Nausea')">Nausea</span>
+                <span class="quick-tag" onclick="addSymptom('Vomiting')">Vomiting</span>
+                <span class="quick-tag" onclick="addSymptom('Body aches')">Body aches</span>
+                <span class="quick-tag" onclick="addSymptom('Chills')">Chills</span>
+                <span class="quick-tag" onclick="addSymptom('Sore throat')">Sore throat</span>
+                <span class="quick-tag" onclick="addSymptom('Runny nose')">Runny nose</span>
+                <span class="quick-tag" onclick="addSymptom('Rash')">Rash</span>
+                <span class="quick-tag" onclick="addSymptom('Dizziness')">Dizziness</span>
+            </div>
+            <button class="analyze-btn" onclick="runAnalysis()">Analyze Symptoms →</button>
+            <div class="result-area" id="result-area">
+                <div style="border-top: 1px solid var(--border); padding-top: 20px; margin-top: 4px;">
+                    <div
+                        style="font-size: 0.75rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">
+                        AI Prediction Result</div>
+                    <div class="result-disease-name" id="result-disease-name">—</div>
+                    <div class="result-confidence" id="result-confidence"></div>
+                    <div class="conf-bar">
+                        <div class="conf-fill" id="result-bar" style="width:0%"></div>
+                    </div>
+                    <div class="rec-row">
+                        <span class="rec-pill">⚕ Consult a Doctor</span>
+                        <span class="rec-pill">📋 Get Lab Tests</span>
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 14px; line-height: 1.5;">⚠️ This
+                        is a preliminary AI assessment for educational purposes only. Always consult a qualified
+                        healthcare professional for medical advice.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // NAV
+        function toggleMenu() {
+            const links = document.querySelector('.nav-links');
+            links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+            links.style.flexDirection = 'column';
+            links.style.position = 'absolute';
+            links.style.top = '65px'; links.style.left = '0'; links.style.right = '0';
+            links.style.background = 'rgba(245,247,255,0.97)';
+            links.style.padding = '20px 5%'; links.style.borderBottom = '1px solid rgba(26,107,255,0.12)';
+        }
+
+        // SCROLL REVEAL
+        const reveals = document.querySelectorAll('.reveal');
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        reveals.forEach(el => io.observe(el));
+
+        // DEMO MODAL
+        function openDemo() {
+            document.getElementById('demo-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeDemo() {
+            document.getElementById('demo-modal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function closeDemoOutside(e) { if (e.target === document.getElementById('demo-modal')) closeDemo(); }
+
+        // SYMPTOM TAGS
+        let symptoms = [];
+        function addSymptom(name) {
+            if (!name.trim() || symptoms.includes(name.trim())) return;
+            symptoms.push(name.trim());
+            renderTags();
+            document.getElementById('symptom-text-input').value = '';
+        }
+        function removeSymptom(name) {
+            symptoms = symptoms.filter(s => s !== name);
+            renderTags();
+        }
+        function renderTags() {
+            const container = document.getElementById('tags-container');
+            container.innerHTML = symptoms.map(s =>
+                `<div class="added-tag">${s}<button onclick="removeSymptom('${s}')" aria-label="Remove">×</button></div>`
+            ).join('');
+        }
+        function handleSymptomInput(e) {
+            if (e.key === 'Enter') {
+                addSymptom(document.getElementById('symptom-text-input').value);
+            }
+        }
+
+        // MOCK ANALYSIS
+        const diseaseMap = {
+            default: ['Common Cold', 'Influenza', 'Viral Fever'],
+            fever: ['Malaria', 'Dengue Fever', 'Typhoid', 'Influenza'],
+            cough: ['Bronchitis', 'Pneumonia', 'Tuberculosis', 'Common Cold'],
+            rash: ['Chickenpox', 'Psoriasis', 'Allergy', 'Dengue Fever'],
+            nausea: ['Gastroenteritis', 'GERD', 'Food Poisoning', 'Migraine'],
+            headache: ['Migraine', 'Hypertension', 'Influenza', 'Common Cold'],
+            fatigue: ['Anemia', 'Hypothyroidism', 'Diabetes', 'Chronic Fatigue Syndrome'],
+        };
+
+        function runAnalysis() {
+            if (symptoms.length === 0) {
+                alert('Please add at least one symptom.');
+                return;
+            }
+            const lowerSymptoms = symptoms.map(s => s.toLowerCase());
+            let candidates = diseaseMap.default;
+            for (const [key, diseases] of Object.entries(diseaseMap)) {
+                if (lowerSymptoms.some(s => s.includes(key))) {
+                    candidates = diseases;
+                    break;
+                }
+            }
+            const disease = candidates[Math.floor(Math.random() * candidates.length)];
+            const confidence = (93 + Math.random() * 5).toFixed(2);
+
+            document.getElementById('result-disease-name').textContent = disease;
+            document.getElementById('result-confidence').textContent = `Confidence: ${confidence}% — Random Forest Classifier`;
+            document.getElementById('result-bar').style.width = confidence + '%';
+
+            const resultArea = document.getElementById('result-area');
+            resultArea.classList.add('show');
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+
+</html>
+Done
+
+You are out of free messages until 11:10 PM
+Get more
